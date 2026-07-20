@@ -1,0 +1,61 @@
+{
+  "name": "service-kpi",
+  "version": "1.0.3",
+  "description": "Service KPI desktop app with SQLite database",
+  "main": "electron/main.js",
+  "author": "Impex Gemilang",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JackyPhua/KPI-System.git"
+  },
+  "scripts": {
+    "start": "electron .",
+    "server": "node server/index.js",
+    "postinstall": "electron-builder install-app-deps",
+    "build:win": "node scripts/bump-version.js && electron-builder --win nsis"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.9.1",
+    "electron-updater": "^6.8.3",
+    "express": "^4.21.2"
+  },
+  "devDependencies": {
+    "electron": "^34.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.impex.servicekpi",
+    "productName": "Service KPI",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "ServiceKPI.html",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "**/node_modules/better-sqlite3/**"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "artifactName": "ServiceKPI-${version}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "JackyPhua",
+        "repo": "KPI-System"
+      }
+    ]
+  }
+}

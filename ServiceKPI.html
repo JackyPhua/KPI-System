@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Service KPI — Impex Gemilang</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f9fa;--surface:#fff;--border:#e5e7eb;--border2:#d1d5db;
+  --text:#111827;--text2:#6b7280;--text3:#9ca3af;
+  --green:#1D9E75;--green-bg:#E1F5EE;--green-text:#0F6E56;
+  --blue:#378ADD;--blue-bg:#E6F1FB;--blue-text:#185FA5;
+  --amber:#EF9F27;--amber-bg:#FAEEDA;--amber-text:#854F0B;
+  --gray-bg:#F1EFE8;--gray-text:#5F5E5A;
+  --pink-bg:#FBEAF0;--pink-text:#993556;
+  --red:#E24B4A;--red-bg:#FCEBEB;--red-text:#A32D2D;
+  --purple-bg:#F0EDFA;--purple-text:#5B21B6;
+  --radius:8px;--radius-lg:12px;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:13px;color:var(--text);background:var(--bg);min-height:100vh;display:flex;flex-direction:column}
+.app{display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:12px;height:52px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none}
+.logo-icon{width:30px;height:30px;background:var(--green);border-radius:7px;display:flex;align-items:center;justify-content:center;user-select:none}
+.logo-icon i{color:#fff;font-size:16px}
+.logo-text{font-size:14px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--text3)}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:var(--radius);border:1px solid var(--border2);background:var(--surface);color:var(--text);font-size:12.5px;cursor:pointer;font-family:inherit;transition:background .15s;white-space:nowrap}
+.btn:hover{background:var(--bg)}
+.btn-primary{background:var(--green);color:#fff;border-color:var(--green)}
+.btn-primary:hover{background:var(--green-text)}
+.btn-danger{color:var(--red-text);border-color:#fca5a5}
+.btn-danger:hover{background:var(--red-bg)}
+.btn-sm{padding:4px 9px;font-size:11.5px}
+.btn-icon{padding:5px 7px}
+
+.body-wrap{display:flex;flex:1}
+.sidebar{width:210px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:52px;height:calc(100vh - 52px)}
+.sb-nav{padding:10px 8px;flex:1;overflow-y:auto}
+.sb-section{font-size:10px;color:var(--text3);padding:10px 8px 4px;text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:var(--radius);cursor:pointer;color:var(--text2);font-size:12.5px;margin-bottom:1px;border:none;background:transparent;width:100%;font-family:inherit;text-align:left;transition:background .15s}
+.sb-item i{font-size:15px;flex-shrink:0}
+.sb-item:hover{background:var(--bg)}
+.sb-item.active{background:var(--green-bg);color:var(--green-text);font-weight:500}
+.sb-item.active i{color:var(--green)}
+.sb-footer{padding:12px;border-top:1px solid var(--border)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--green-bg);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--green-text);flex-shrink:0}
+
+.content{flex:1;padding:20px;overflow-y:auto;min-width:0}
+.page{display:none}
+.page.active{display:block}
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.page-title{font-size:16px;font-weight:600}
+.page-header-actions{display:flex;gap:8px;align-items:center}
+
+/* Metrics */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.metric-label{font-size:11px;color:var(--text2);margin-bottom:6px;display:flex;align-items:center;gap:5px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.metric-label i{font-size:14px}
+.metric-val{font-size:24px;font-weight:600}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:2px}
+.metric-green .metric-val{color:var(--green)}
+.metric-amber .metric-val{color:var(--amber-text)}
+.metric-red .metric-val{color:var(--red-text)}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.card-title i{font-size:14px;margin-right:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
+@media (max-width:900px){.grid3{grid-template-columns:1fr}}
+.set-list{list-style:none;display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto}
+.set-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);font-size:12.5px}
+.set-empty{font-size:12px;color:var(--text3);padding:4px 0}
+.set-add{display:flex;gap:8px;margin-bottom:12px}
+.set-add input{flex:1}
+.chart-wrap{position:relative;width:100%}
+
+/* Table */
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:9px 12px;font-size:11px;font-weight:600;color:var(--text2);border-bottom:1px solid var(--border);background:var(--bg);text-transform:uppercase;letter-spacing:.3px}
+td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:#f9fafb}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:500}
+.badge-sale{background:var(--green-bg);color:var(--green-text)}
+.badge-cashier{background:var(--blue-bg);color:var(--blue-text)}
+.badge-merchandiser{background:var(--amber-bg);color:var(--amber-text)}
+.badge-labour{background:var(--gray-bg);color:var(--gray-text)}
+.badge-other{background:var(--pink-bg);color:var(--pink-text)}
+.badge-active{background:var(--green-bg);color:var(--green-text)}
+.badge-inactive{background:var(--gray-bg);color:var(--gray-text)}
+
+/* Progress */
+.prog-wrap{display:inline-flex;align-items:center;gap:7px}
+.prog-track{width:70px;height:5px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--border)}
+.prog-fill{height:5px;border-radius:999px}
+.prog-green{background:var(--green)}
+.prog-amber{background:var(--amber)}
+.prog-red{background:var(--red)}
+
+/* Grade */
+.grade{display:inline-flex;align-items:center;justify-content:center;width:24px;height:18px;border-radius:4px;font-size:11px;font-weight:600}
+.grade-a{background:var(--green-bg);color:var(--green-text)}
+.grade-b{background:var(--blue-bg);color:var(--blue-text)}
+.grade-c{background:var(--amber-bg);color:var(--amber-text)}
+.grade-d{background:var(--red-bg);color:var(--red-text)}
+
+/* Rank */
+.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:600;background:var(--bg);color:var(--text2)}
+.rank-1{background:#EF9F27;color:#fff}
+.rank-2{background:#9ca3af;color:#fff}
+.rank-3{background:#BA7517;color:#fff}
+
+/* Period tabs */
+.period-row{display:flex;gap:6px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+.period-tab{padding:5px 12px;border-radius:999px;font-size:12px;cursor:pointer;border:1px solid var(--border);background:transparent;color:var(--text2);font-family:inherit;transition:background .15s}
+.period-tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+
+/* Metric library cards */
+.metric-lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:4px}
+.metric-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:10px;transition:box-shadow .15s}
+.metric-card:hover{box-shadow:0 2px 8px rgba(0,0,0,.07)}
+.metric-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.metric-card-name{font-size:13.5px;font-weight:600;color:var(--text)}
+.metric-card-unit{font-size:11px;color:var(--text3);margin-top:2px}
+.metric-card-body{display:flex;gap:16px}
+.metric-card-stat{display:flex;flex-direction:column;gap:2px}
+.metric-card-stat-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.4px}
+.metric-card-stat-val{font-size:15px;font-weight:600;color:var(--text)}
+.metric-score-badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:600;background:var(--purple-bg);color:var(--purple-text)}
+.metric-card-roles{display:flex;gap:4px;flex-wrap:wrap}
+.metric-card-actions{display:flex;gap:6px;justify-content:flex-end;padding-top:6px;border-top:1px solid var(--border)}
+
+/* Score display in table */
+.score-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:var(--radius);background:var(--purple-bg);color:var(--purple-text);font-size:11.5px;font-weight:600}
+.score-chip i{font-size:12px}
+
+/* Modal */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius-lg);padding:24px;width:100%;max-width:520px;border:1px solid var(--border);max-height:90vh;overflow-y:auto}
+.modal-lg{max-width:640px}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.modal h3 i{color:var(--green);font-size:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.form-group label{font-size:11.5px;font-weight:500;color:var(--text2)}
+.form-hint{font-size:11px;color:var(--text3);margin-top:2px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--border2);border-radius:var(--radius);font-size:13px;font-family:inherit;background:var(--surface);color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(29,158,117,.15)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:4px;padding-top:14px;border-top:1px solid var(--border)}
+.action-row{display:flex;gap:5px}
+
+/* Score entry grid */
+.score-entry-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin-top:8px}
+.score-entry-item{background:var(--bg);border-radius:var(--radius);padding:12px;border:1px solid var(--border)}
+.score-entry-item label{display:block;font-size:11.5px;font-weight:500;color:var(--text2);margin-bottom:6px}
+.score-entry-item .metric-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.score-entry-item .max-score{font-size:11px;color:var(--text3);margin-bottom:8px}
+.score-input-wrap{display:flex;align-items:center;gap:6px}
+.score-input-wrap input{width:80px;text-align:center;font-weight:600}
+.score-input-wrap span{font-size:11px;color:var(--text3)}
+
+/* Empty */
+.empty{text-align:center;padding:32px;color:var(--text3)}
+.empty i{font-size:32px;display:block;margin-bottom:8px}
+
+/* Tag row for roles */
+.role-check-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.role-check{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;border:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--text2);transition:all .15s;user-select:none}
+.role-check input{display:none}
+.role-check.checked{border-color:var(--green);background:var(--green-bg);color:var(--green-text);font-weight:500}
+
+/* Info box */
+.info-box{background:var(--blue-bg);border:1px solid #bfdbfe;border-radius:var(--radius);padding:10px 14px;font-size:12px;color:var(--blue-text);display:flex;gap:8px;align-items:flex-start;margin-bottom:14px}
+.info-box i{font-size:15px;flex-shrink:0;margin-top:1px}
+
+/* KPI packages in Settings */
+.pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.pkg-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pkg-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pkg-card-title{font-size:14px;font-weight:600;color:var(--text)}
+.pkg-card-meta{font-size:11px;color:var(--text3);margin-top:3px}
+.pkg-metric-list{list-style:none;display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto}
+.pkg-metric-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border);font-size:12px}
+.pkg-metric-item span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-metric-actions{display:flex;gap:4px;flex-shrink:0}
+.pkg-card-footer{display:flex;gap:6px;justify-content:flex-end;padding-top:8px;border-top:1px solid var(--border);flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="logo" title="Service KPI">
+    <div class="logo-icon" onclick="onLogoClick()"><i class="ti ti-chart-bar"></i></div>
+    <div><div class="logo-text">Service KPI</div><div class="logo-sub" id="brand-company">Impex Gemilang Sdn Bhd</div></div>
+  </div>
+  <div class="topbar-right">
+    <select id="global-period" style="width:auto;padding:5px 8px;font-size:12px" onchange="refreshAll()">
+      <option value="daily">Daily</option>
+      <option value="monthly" selected>Monthly</option>
+      <option value="quarterly">Quarterly</option>
+      <option value="yearly">Yearly</option>
+    </select>
+    <input type="month" id="global-month" value="2025-06" style="width:auto;padding:5px 8px;font-size:12px" onchange="refreshAll()">
+    <button class="btn btn-primary" onclick="exportExcel()"><i class="ti ti-table-export"></i>Export Excel</button>
+  </div>
+</div>
+
+<div class="body-wrap">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-nav">
+    <div class="sb-section">Main Menu</div>
+    <button class="sb-item active" onclick="showPage('dashboard')" id="sb-dashboard"><i class="ti ti-layout-dashboard"></i>Dashboard</button>
+    <button class="sb-item" onclick="showPage('employees')" id="sb-employees"><i class="ti ti-users"></i>Employees</button>
+    <div class="sb-section">KPI Management</div>
+    <button class="sb-item" onclick="showPage('scores')" id="sb-scores"><i class="ti ti-pencil"></i>Enter Scores</button>
+    <button class="sb-item" onclick="showPage('ranking')" id="sb-ranking"><i class="ti ti-trophy"></i>Ranking</button>
+    <div class="sb-section">System</div>
+    <button class="sb-item" onclick="showPage('settings')" id="sb-settings"><i class="ti ti-settings"></i>Settings</button>
+    <div class="sb-section">Reports</div>
+    <button class="sb-item" onclick="exportExcel()"><i class="ti ti-table-export"></i>Export Excel</button>
+  </div>
+  <div class="sb-footer">
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="avatar" id="brand-avatar">AD</div>
+      <div><div style="font-size:12.5px;font-weight:500" id="brand-admin-name">Admin</div><div style="font-size:10px;color:var(--text3)" id="brand-admin-sub">Impex Gemilang Sdn Bhd</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+<!-- ===== DASHBOARD ===== -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div class="page-title">Dashboard Overview</div>
+    <div style="font-size:12px;color:var(--text3)" id="dash-period-label"></div>
+  </div>
+  <div class="metrics" id="dash-metrics"></div>
+  <div class="grid2">
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-chart-bar"></i>Avg Score by Role</span></div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartRole">Score by role bar chart</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-chart-pie"></i>Staff Distribution</span></div>
+      <div class="chart-wrap" style="height:200px"><canvas id="chartDist">Staff distribution chart</canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title"><span><i class="ti ti-trophy"></i>Top Performers This Period</span></div>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Rank</th><th>Name</th><th>Role</th><th>Zone</th><th>Avg Score</th><th>Achievement</th><th>Grade</th></tr></thead>
+      <tbody id="dash-top-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ===== EMPLOYEES ===== -->
+<div class="page" id="page-employees">
+  <div class="page-header">
+    <div class="page-title">Employee Management</div>
+    <button class="btn btn-primary" onclick="openEmpModal()"><i class="ti ti-plus"></i>Add Employee</button>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Select Department</label>
+        <select id="emp-filter-dept" onchange="onEmpMgmtDeptChange()">
+          <option value="">All Departments</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>Select Employee</label>
+        <select id="emp-filter-name" onchange="renderEmployeesTable()">
+          <option value="">All Employees</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Name</th><th>Department</th><th>Role</th><th>Zone / Team</th><th>Contact</th><th>Join Date</th><th>End Date</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="emp-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ===== ENTER SCORES ===== -->
+<div class="page" id="page-scores">
+  <div class="page-header">
+    <div class="page-title">Enter Scores</div>
+  </div>
+  <div class="info-box">
+    <i class="ti ti-info-circle"></i>
+    <div>Enter actual scores for each KPI metric per employee. Scores are compared against the max score to calculate achievement percentage.</div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="form-row">
+      <div class="form-group" style="margin-bottom:0">
+        <label>Select Department</label>
+        <select id="score-entry-dept" onchange="onScoreDeptSelected()">
+          <option value="">— All departments —</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label>Select Employee</label>
+        <select id="score-entry-emp" onchange="onScoreEmpSelected()">
+          <option value="">— Select employee —</option>
+        </select>
+      </div>
+    </div>
+    <div id="score-entry-panel" style="display:none;margin-top:16px">
+      <div style="font-size:13px;font-weight:600;margin-bottom:10px">
+        Enter scores for <span id="score-entry-emp-name" style="color:var(--purple-text)"></span>
+      </div>
+      <div class="score-entry-grid" id="score-entry-grid"></div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0">
+          <label>Date</label>
+          <input type="date" id="score-batch-date" style="width:auto" onclick="this.showPicker&&this.showPicker()">
+        </div>
+        <button class="btn btn-primary" onclick="saveBatchScores()"><i class="ti ti-device-floppy"></i>Save Scores</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Date</th><th>Employee</th><th>Role</th><th>KPI Metric</th><th>Score</th><th>Max Score</th><th>Achievement</th><th>Remarks</th><th>Actions</th></tr></thead>
+      <tbody id="scores-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ===== RANKING ===== -->
+<div class="page" id="page-ranking">
+  <div class="page-header"><div class="page-title">Employee Ranking</div></div>
+  <div class="period-row">
+    <span style="font-size:12px;color:var(--text2);margin-right:4px">Filter by role:</span>
+    <select id="rank-role-filter" style="width:auto;font-size:12.5px;padding:6px 10px" onchange="filterRank(this.value)">
+      <option value="">All</option>
+    </select>
+  </div>
+  <div class="card" style="padding:0">
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Rank</th><th>Name</th><th>Role</th><th>Zone</th><th>Total Score</th><th>Max Possible</th><th>Achievement</th><th>Grade</th></tr></thead>
+      <tbody id="rank-tbody"></tbody>
+    </table></div>
+  </div>
+</div>
+
+<!-- ===== SETTINGS ===== -->
+<div class="page" id="page-settings">
+  <div class="page-header">
+    <div class="page-title">Settings</div>
+  </div>
+  <div class="info-box">
+    <i class="ti ti-info-circle"></i>
+    <div>Manage departments, roles, zones, KPI metric packages, and employee KPI targets here.</div>
+  </div>
+  <div class="card" id="settings-db-card" style="display:none;margin-bottom:14px">
+    <div class="card-title"><span><i class="ti ti-database"></i>Database (SQLite)</span></div>
+    <div style="font-size:12.5px;color:var(--text2);word-break:break-all" id="settings-db-path"></div>
+    <div class="form-hint" style="margin-top:6px">All data is saved automatically. You can back up by copying this file.</div>
+  </div>
+  <div class="grid3">
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-building"></i>Departments</span></div>
+      <div class="set-add">
+        <input id="set-dept-input" placeholder="e.g. Sales, Warehouse" onkeydown="if(event.key==='Enter')addOrgItem('departments')">
+        <button class="btn btn-primary btn-sm" onclick="addOrgItem('departments')">Add</button>
+      </div>
+      <ul class="set-list" id="set-dept-list"></ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-briefcase"></i>Roles</span></div>
+      <div class="set-add">
+        <input id="set-role-input" placeholder="e.g. Sale Man, Supervisor" onkeydown="if(event.key==='Enter')addOrgItem('roles')">
+        <button class="btn btn-primary btn-sm" onclick="addOrgItem('roles')">Add</button>
+      </div>
+      <ul class="set-list" id="set-role-list"></ul>
+    </div>
+    <div class="card">
+      <div class="card-title"><span><i class="ti ti-map-pin"></i>Zones / Teams</span></div>
+      <div class="set-add">
+        <input id="set-zone-input" placeholder="e.g. Sandakan, Main Branch" onkeydown="if(event.key==='Enter')addOrgItem('zones')">
+        <button class="btn btn-primary btn-sm" onclick="addOrgItem('zones')">Add</button>
+      </div>
+      <ul class="set-list" id="set-zone-list"></ul>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <span><i class="ti ti-package"></i>KPI Metric Packages</span>
+      <button class="btn btn-primary btn-sm" onclick="openPackageModal()"><i class="ti ti-plus"></i>Add Package</button>
+    </div>
+    <div class="form-hint" style="margin-bottom:12px">Create KPI packages and select applicable departments and roles. Metrics inside a package apply to matching employees.</div>
+    <div class="pkg-grid" id="pkg-grid"></div>
+  </div>
+  <div class="card">
+    <div class="card-title">
+      <span><i class="ti ti-target"></i>KPI Targets</span>
+      <button class="btn btn-primary btn-sm" onclick="openTargetModal()"><i class="ti ti-plus"></i>Set Target</button>
+    </div>
+    <div class="form-hint" style="margin-bottom:12px">Set target values for each KPI package and metric. All employees in that package (department + role) share the same targets.</div>
+    <div class="period-row" id="target-period-row">
+      <span style="font-size:12px;color:var(--text2);margin-right:4px">Period:</span>
+      <button class="period-tab active" onclick="filterTargetPeriod('',this)">All</button>
+      <button class="period-tab" onclick="filterTargetPeriod('daily',this)">Daily</button>
+      <button class="period-tab" onclick="filterTargetPeriod('monthly',this)">Monthly</button>
+      <button class="period-tab" onclick="filterTargetPeriod('quarterly',this)">Quarterly</button>
+      <button class="period-tab" onclick="filterTargetPeriod('yearly',this)">Yearly</button>
+    </div>
+    <div style="padding:0">
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>KPI Package</th><th>Department</th><th>KPI Metric</th><th>Period</th><th>Target Value</th><th>Unit</th><th>Max Score</th><th>Actions</th></tr></thead>
+        <tbody id="target-tbody"></tbody>
+      </table></div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /body-wrap -->
+</div><!-- /app -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Add Employee -->
+<div class="modal-bg" id="modal-emp">
+  <div class="modal">
+    <h3><i class="ti ti-user-plus"></i><span id="emp-modal-title">Add Employee</span></h3>
+    <div class="form-row">
+      <div class="form-group"><label>Employee ID</label><input id="emp-id" placeholder="EMP001"></div>
+      <div class="form-group"><label>Full Name</label><input id="emp-name" placeholder="Full name"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Department *</label><select id="emp-dept"></select></div>
+      <div class="form-group"><label>Role *</label><select id="emp-role"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Zone / Team *</label><select id="emp-zone"></select></div>
+      <div class="form-group"><label>Contact</label><input id="emp-contact" placeholder="Phone number"></div>
+    </div>
+    <div class="form-hint" id="emp-form-hint" style="margin-bottom:12px;display:none">No options yet. Go to <a href="#" onclick="showPage('settings');closeModal('modal-emp');return false" style="color:var(--green-text)">Settings</a> to add departments, roles, and zones.</div>
+    <div class="form-row">
+      <div class="form-group"><label>Status</label>
+        <select id="emp-status" onchange="onEmpStatusChange()"><option value="active">Active</option><option value="inactive">Inactive</option></select>
+      </div>
+      <div class="form-group"><label>Join Date</label><input type="date" id="emp-date" onclick="this.showPicker&&this.showPicker()"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>End Date</label>
+        <input type="date" id="emp-end-date" onclick="this.showPicker&&this.showPicker()">
+        <div class="form-hint">Optional. Fill in when the employee leaves or becomes inactive.</div>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-emp')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEmployee()">Save Employee</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add KPI Metric -->
+<div class="modal-bg" id="modal-metric">
+  <div class="modal modal-lg">
+    <h3><i class="ti ti-list-check"></i><span id="metric-modal-title">Add KPI Metric</span></h3>
+    <div class="form-hint" id="metric-package-label" style="margin-bottom:12px;padding:8px 10px;background:var(--bg);border-radius:var(--radius);border:1px solid var(--border)"></div>
+    <input type="hidden" id="metric-package-id">
+    <div class="form-row">
+      <div class="form-group"><label>Metric Name *</label><input id="metric-name" placeholder="e.g. Sales Amount, Customer Visits"></div>
+      <div class="form-group"><label>Unit</label><input id="metric-unit" placeholder="e.g. RM, visits, %, pts"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Max Score *</label>
+        <input type="number" id="metric-maxscore" placeholder="e.g. 100">
+        <div class="form-hint">The full marks / maximum possible score for this metric.</div>
+      </div>
+      <div class="form-group">
+        <label>Period</label>
+        <select id="metric-period">
+          <option value="daily">Daily</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Description (optional)</label>
+      <textarea id="metric-desc" rows="2" placeholder="What does this KPI measure?"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-metric')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMetric()">Save Metric</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add / Edit KPI Package -->
+<div class="modal-bg" id="modal-package">
+  <div class="modal modal-lg">
+    <h3><i class="ti ti-package"></i><span id="package-modal-title">Add KPI Package</span></h3>
+    <div class="form-group">
+      <label>Package Name *</label>
+      <input id="package-name" placeholder="e.g. Sales KPI Package, Cashier KPI Package">
+    </div>
+    <div class="form-group">
+      <label>Applicable Departments (from Settings)</label>
+      <div class="role-check-row" id="package-dept-checks"></div>
+      <div class="form-hint" id="package-dept-hint">Select which departments this KPI package applies to.</div>
+    </div>
+    <div class="form-group">
+      <label>Applicable Roles (from Settings)</label>
+      <div class="role-check-row" id="package-role-checks"></div>
+      <div class="form-hint" id="package-role-hint">Employees with these roles in the selected departments will use this package.</div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-package')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePackage()">Save Package</button>
+    </div>
+  </div>
+</div>
+
+<!-- Set KPI Target -->
+<div class="modal-bg" id="modal-target">
+  <div class="modal">
+    <h3><i class="ti ti-target"></i>Set KPI Target</h3>
+    <div class="form-row">
+      <div class="form-group"><label>KPI Package *</label><select id="target-package" onchange="filterMetricsByPackage()"></select></div>
+      <div class="form-group"><label>KPI Metric *</label><select id="target-metric" onchange="autoFillTargetUnit()"></select></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Target Value *</label>
+        <input type="number" id="target-value" placeholder="e.g. 50000">
+        <div class="form-hint" id="target-value-hint" style="display:none"></div>
+      </div>
+      <div class="form-group"><label>Unit</label><input id="target-unit" placeholder="Auto-filled from metric"></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Period *</label>
+        <select id="target-period">
+          <option value="daily">Daily</option>
+          <option value="monthly" selected>Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Reference Month</label><input type="month" id="target-ref-month" value="2025-06"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-target')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTarget()">Save Target</button>
+    </div>
+  </div>
+</div>
+
+<!-- Branding Settings (logo ×9) -->
+<div class="modal-bg" id="modal-branding">
+  <div class="modal">
+    <h3><i class="ti ti-building"></i>Company &amp; Admin Settings</h3>
+    <div class="form-group"><label>Company Name</label><input id="brand-company-input" placeholder="e.g. Impex Gemilang Sdn Bhd"></div>
+    <div class="form-group"><label>Admin Name</label><input id="brand-admin-input" placeholder="e.g. Admin, John Tan"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal('modal-branding')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBranding()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CORE DATA =====
+const ROLES = {sale:'Sale Man',cashier:'Cashier',merchandiser:'Merchandiser',labour:'Labour',other:'Other'};
+const ROLE_BADGE = {sale:'badge-sale',cashier:'badge-cashier',merchandiser:'badge-merchandiser',labour:'badge-labour',other:'badge-other'};
+const PERIOD_LABEL = {daily:'Daily',monthly:'Monthly',quarterly:'Quarterly',yearly:'Yearly'};
+
+let employees = [];
+
+// KPI Metrics — synced from packages in Settings
+let kpiMetrics = [];
+
+const DEFAULT_KPI_PACKAGES=[];
+
+function cloneKpiPackages(src){
+  return src.map(p=>{
+    const departments=Array.isArray(p.departments)&&p.departments.length
+      ?[...p.departments]
+      :(p.department?[p.department]:[]);
+    return {...p,departments,roles:[...(p.roles||[])],metrics:(p.metrics||[]).map(m=>({...m}))};
+  });
+}
+
+function getPackageDepartments(pkg){
+  if(!pkg) return [];
+  if(Array.isArray(pkg.departments)&&pkg.departments.length) return pkg.departments;
+  if(pkg.department) return [pkg.department];
+  return [];
+}
+
+function pkgDeptBadges(pkg){
+  return getPackageDepartments(pkg).map(d=>deptBadge(d)).join('');
+}
+
+// KPI Targets per employee — stored in Settings (orgSettings)
+const DEFAULT_KPI_TARGETS=[];
+let kpiTargets=[...DEFAULT_KPI_TARGETS];
+
+// Score Entries — actual scores entered by manager
+let scoreEntries = [];
+
+let editingEmpId=null, editingMetricId=null, editingPackageId=null, editingMetricPackageId=null, targetPeriodFilter='', rankFilter='';
+let chartRole=null, chartDist=null;
+let idCounter = 100;
+let logoClickCount=0, logoClickTimer=null;
+
+const DEFAULT_BRANDING={companyName:'Impex Gemilang Sdn Bhd',adminName:'Admin'};
+let branding={...DEFAULT_BRANDING};
+
+const DEFAULT_ORG_SETTINGS={
+  departments:[],
+  roles:[],
+  zones:[],
+  kpiPackages:cloneKpiPackages(DEFAULT_KPI_PACKAGES),
+  kpiTargets:DEFAULT_KPI_TARGETS.map(t=>({...t}))
+};
+let orgSettings={
+  ...DEFAULT_ORG_SETTINGS,
+  departments:[...DEFAULT_ORG_SETTINGS.departments],
+  roles:[...DEFAULT_ORG_SETTINGS.roles],
+  zones:[...DEFAULT_ORG_SETTINGS.zones],
+  kpiPackages:cloneKpiPackages(DEFAULT_ORG_SETTINGS.kpiPackages),
+  kpiTargets:DEFAULT_ORG_SETTINGS.kpiTargets.map(t=>({...t}))
+};
+
+function genId(prefix){ return prefix+(++idCounter); }
+
+// ===== DATABASE (Electron / local server) =====
+let useDb=false;
+
+function getApiBase(){
+  if(window.SERVICE_KPI_API) return String(window.SERVICE_KPI_API).replace(/\/$/,'');
+  if(location.protocol==='http:' && (location.hostname==='127.0.0.1'||location.hostname==='localhost')) return location.origin;
+  return null;
+}
+
+function applyBootstrap(data){
+  branding={...DEFAULT_BRANDING,...(data.branding||{})};
+  const org=data.orgSettings||{};
+  orgSettings={
+    departments:Array.isArray(org.departments)?[...org.departments]:[...DEFAULT_ORG_SETTINGS.departments],
+    roles:Array.isArray(org.roles)?[...org.roles]:[...DEFAULT_ORG_SETTINGS.roles],
+    zones:Array.isArray(org.zones)?[...org.zones]:[...DEFAULT_ORG_SETTINGS.zones],
+    kpiPackages:Array.isArray(org.kpiPackages)
+      ?cloneKpiPackages(org.kpiPackages)
+      :cloneKpiPackages(DEFAULT_ORG_SETTINGS.kpiPackages),
+    kpiTargets:Array.isArray(org.kpiTargets)?org.kpiTargets.filter(t=>t.packageId&&!t.empId).map(t=>({...t})):[],
+  };
+  kpiTargets=orgSettings.kpiTargets.map(t=>({...t}));
+  employees=Array.isArray(data.employees)?data.employees.map(e=>({...e})):[...employees];
+  scoreEntries=Array.isArray(data.scoreEntries)?data.scoreEntries.map(s=>({...s})):[];
+  if(typeof data.idCounter==='number'&&data.idCounter>idCounter) idCounter=data.idCounter;
+  syncKpiMetricsFromPackages();
+  applyBranding();
+}
+
+async function tryLoadFromDb(){
+  const base=getApiBase();
+  if(!base) return false;
+  try{
+    const res=await fetch(base+'/api/bootstrap');
+    if(!res.ok) return false;
+    applyBootstrap(await res.json());
+    useDb=true;
+    return true;
+  }catch(e){
+    console.warn('Database load failed, using offline mode.', e);
+    return false;
+  }
+}
+
+async function persistAppState(){
+  if(!useDb) return;
+  const base=getApiBase();
+  if(!base) return;
+  orgSettings.kpiTargets=kpiTargets.map(t=>({...t}));
+  try{
+    const res=await fetch(base+'/api/bootstrap',{
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({branding,orgSettings,employees,scoreEntries,idCounter})
+    });
+    if(!res.ok) throw new Error(await res.text());
+  }catch(e){
+    console.error('Failed to save to database', e);
+  }
+}
+
+function initials(name){
+  return name.trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'AD';
+}
+
+function loadBranding(){
+  if(useDb) return;
+  const raw=localStorage.getItem('service_kpi_branding');
+  if(raw){ try{ branding={...DEFAULT_BRANDING,...JSON.parse(raw)}; }catch(e){} }
+  applyBranding();
+}
+
+function applyBranding(){
+  document.getElementById('brand-company').textContent=branding.companyName;
+  document.getElementById('brand-admin-name').textContent=branding.adminName;
+  document.getElementById('brand-admin-sub').textContent=branding.companyName;
+  document.getElementById('brand-avatar').textContent=initials(branding.adminName);
+  document.title='Service KPI — '+branding.companyName;
+}
+
+function onLogoClick(){
+  logoClickCount++;
+  clearTimeout(logoClickTimer);
+  logoClickTimer=setTimeout(()=>{ logoClickCount=0; },2500);
+  if(logoClickCount>=9){
+    logoClickCount=0;
+    openBrandingModal();
+  }
+}
+
+function openBrandingModal(){
+  document.getElementById('brand-company-input').value=branding.companyName;
+  document.getElementById('brand-admin-input').value=branding.adminName;
+  document.getElementById('modal-branding').classList.add('open');
+}
+
+function saveBranding(){
+  const companyName=document.getElementById('brand-company-input').value.trim();
+  const adminName=document.getElementById('brand-admin-input').value.trim();
+  if(!companyName||!adminName){alert('Please fill in both Company Name and Admin Name.');return;}
+  branding={companyName,adminName};
+  if(useDb) persistAppState();
+  else localStorage.setItem('service_kpi_branding',JSON.stringify(branding));
+  applyBranding();
+  closeModal('modal-branding');
+}
+
+function loadOrgSettings(){
+  if(useDb) return;
+  const raw=localStorage.getItem('service_kpi_org_settings');
+  if(raw){
+    try{
+      const data=JSON.parse(raw);
+      orgSettings={
+        departments:Array.isArray(data.departments)?data.departments:[...DEFAULT_ORG_SETTINGS.departments],
+        roles:Array.isArray(data.roles)?data.roles:[...DEFAULT_ORG_SETTINGS.roles],
+        zones:Array.isArray(data.zones)?data.zones:[...DEFAULT_ORG_SETTINGS.zones],
+        kpiPackages:Array.isArray(data.kpiPackages)
+          ?cloneKpiPackages(data.kpiPackages)
+          :cloneKpiPackages(DEFAULT_ORG_SETTINGS.kpiPackages),
+        kpiTargets:Array.isArray(data.kpiTargets)
+          ?data.kpiTargets.filter(t=>t.packageId&&!t.empId).map(t=>({...t}))
+          :DEFAULT_ORG_SETTINGS.kpiTargets.map(t=>({...t})),
+      };
+    }catch(e){}
+  }
+  kpiTargets=orgSettings.kpiTargets.map(t=>({...t}));
+  syncKpiMetricsFromPackages();
+}
+
+function saveOrgSettings(){
+  orgSettings.kpiTargets=kpiTargets.map(t=>({...t}));
+  if(useDb) persistAppState();
+  else localStorage.setItem('service_kpi_org_settings',JSON.stringify(orgSettings));
+  syncKpiMetricsFromPackages();
+}
+
+function getKpiPackages(){ return orgSettings.kpiPackages||[]; }
+function getPackage(id){ return getKpiPackages().find(p=>p.id===id); }
+function getPackageForMetric(metricId){
+  return getKpiPackages().find(p=>(p.metrics||[]).some(m=>m.id===metricId));
+}
+
+function syncKpiMetricsFromPackages(){
+  const seen=new Map();
+  getKpiPackages().forEach(pkg=>{
+    (pkg.metrics||[]).forEach(m=>{
+      if(!seen.has(m.id)){
+        seen.set(m.id,{...m,departments:[...getPackageDepartments(pkg)],roles:[...(pkg.roles||[])]});
+      }else{
+        const existing=seen.get(m.id);
+        getPackageDepartments(pkg).forEach(d=>{
+          if(d&&!existing.departments.includes(d)) existing.departments.push(d);
+        });
+        (pkg.roles||[]).forEach(r=>{
+          if(r&&!existing.roles.includes(r)) existing.roles.push(r);
+        });
+      }
+    });
+  });
+  kpiMetrics=[...seen.values()];
+}
+
+function getOrgDepartments(){ return [...orgSettings.departments].sort(); }
+function getOrgRoles(){ return [...orgSettings.roles].sort(); }
+function getOrgZones(){ return [...orgSettings.zones].sort(); }
+
+function renderOrgList(containerId, items, type){
+  const el=document.getElementById(containerId);
+  if(!items.length){ el.innerHTML='<li class="set-empty">No items yet.</li>'; return; }
+  el.innerHTML=items.map(v=>`<li class="set-item"><span>${v.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</span><button type="button" class="btn btn-sm btn-danger" data-remove data-type="${type}" data-value="${encodeURIComponent(v)}" title="Delete"><i class="ti ti-trash"></i></button></li>`).join('');
+}
+
+function bindSettingsLists(){
+  ['set-dept-list','set-role-list','set-zone-list'].forEach(id=>{
+    const list=document.getElementById(id);
+    if(!list||list.dataset.bound) return;
+    list.dataset.bound='1';
+    list.addEventListener('click', e=>{
+      const btn=e.target.closest('[data-remove]');
+      if(!btn) return;
+      removeOrgItem(btn.dataset.type, decodeURIComponent(btn.dataset.value));
+    });
+  });
+}
+
+function renderSettings(){
+  renderOrgList('set-dept-list', getOrgDepartments(), 'departments');
+  renderOrgList('set-role-list', getOrgRoles(), 'roles');
+  renderOrgList('set-zone-list', getOrgZones(), 'zones');
+  bindSettingsLists();
+  renderKpiPackages();
+  renderTargets();
+  renderDbInfo();
+}
+
+async function renderDbInfo(){
+  const card=document.getElementById('settings-db-card');
+  const pathEl=document.getElementById('settings-db-path');
+  if(!card||!pathEl) return;
+  if(!useDb){
+    card.style.display='none';
+    return;
+  }
+  card.style.display='block';
+  pathEl.textContent='Loading…';
+  try{
+    const base=getApiBase();
+    const res=await fetch(base+'/api/health');
+    if(!res.ok) throw new Error('health check failed');
+    const data=await res.json();
+    pathEl.textContent=data.db||'—';
+  }catch(e){
+    pathEl.textContent='Connected (desktop mode)';
+  }
+}
+
+function renderKpiPackages(){
+  const grid=document.getElementById('pkg-grid');
+  const pkgs=getKpiPackages();
+  if(!pkgs.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="ti ti-package"></i>No KPI packages yet. Click "Add Package" to create e.g. Sales KPI Package or Cashier KPI Package.</div>';
+    return;
+  }
+  grid.innerHTML=pkgs.map(p=>{
+    const roleBadges=(p.roles||[]).map(r=>`<span class="badge badge-other" style="font-size:10px">${r}</span>`).join('');
+    const metrics=(p.metrics||[]);
+    const metricRows=metrics.length?metrics.map(m=>`
+      <li class="pkg-metric-item">
+        <span><strong>${m.name}</strong> · ${m.unit||'—'} · Max ${numFmt(m.maxScore)}</span>
+        <div class="pkg-metric-actions">
+          <button type="button" class="btn btn-sm" data-edit-metric data-pkg="${p.id}" data-metric="${m.id}" title="Edit"><i class="ti ti-edit"></i></button>
+          <button type="button" class="btn btn-sm btn-danger" data-del-metric data-pkg="${p.id}" data-metric="${m.id}" title="Delete"><i class="ti ti-trash"></i></button>
+        </div>
+      </li>`).join(''):'<li class="set-empty">No metrics in this package yet.</li>';
+    return `<div class="pkg-card">
+      <div class="pkg-card-header">
+        <div>
+          <div class="pkg-card-title">${p.name}</div>
+          <div class="pkg-card-meta">${pkgDeptBadges(p)} ${roleBadges} · ${metrics.length} metric${metrics.length!==1?'s':''}</div>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-sm" data-edit-pkg="${p.id}" title="Edit package"><i class="ti ti-edit"></i></button>
+          <button type="button" class="btn btn-sm btn-danger" data-del-pkg="${p.id}" title="Delete package"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+      <ul class="pkg-metric-list">${metricRows}</ul>
+      <div class="pkg-card-footer">
+        <button type="button" class="btn btn-sm btn-primary" data-add-metric="${p.id}"><i class="ti ti-plus"></i>Add Metric</button>
+      </div>
+    </div>`;
+  }).join('');
+  bindKpiPackageGrid();
+}
+
+function bindKpiPackageGrid(){
+  const grid=document.getElementById('pkg-grid');
+  if(!grid||grid.dataset.bound) return;
+  grid.dataset.bound='1';
+  grid.addEventListener('click', e=>{
+    const addBtn=e.target.closest('[data-add-metric]');
+    if(addBtn){ openMetricModal(addBtn.dataset.addMetric); return; }
+    const editMetricBtn=e.target.closest('[data-edit-metric]');
+    if(editMetricBtn){ editMetric(editMetricBtn.dataset.metric, editMetricBtn.dataset.pkg); return; }
+    const delMetricBtn=e.target.closest('[data-del-metric]');
+    if(delMetricBtn){ deleteMetric(delMetricBtn.dataset.metric, delMetricBtn.dataset.pkg); return; }
+    const editPkgBtn=e.target.closest('[data-edit-pkg]');
+    if(editPkgBtn){ editPackage(editPkgBtn.dataset.editPkg); return; }
+    const delPkgBtn=e.target.closest('[data-del-pkg]');
+    if(delPkgBtn){ deletePackage(delPkgBtn.dataset.delPkg); return; }
+  });
+}
+
+function renderPackageDeptChecks(selectedDepts=[], selectAllIfEmpty=false){
+  const depts=getOrgDepartments().length?getOrgDepartments():getUniqueDepartments();
+  renderMetricTagChecks('package-dept-checks','package-dept-hint',depts,selectedDepts,selectAllIfEmpty,
+    'No departments yet.','Select which departments this KPI package applies to (from Settings).');
+}
+
+function renderPackageRoleChecks(selectedRoles=[], selectAllIfEmpty=false){
+  const roles=getOrgRoles().length?getOrgRoles():getUniqueRoles();
+  renderMetricTagChecks('package-role-checks','package-role-hint',roles,
+    selectedRoles.map(r=>roleLabel(r)),selectAllIfEmpty,
+    'No roles yet.','Select which roles in this department use this KPI package.');
+}
+
+function openPackageModal(reset=true){
+  if(reset){
+    editingPackageId=null;
+    document.getElementById('package-modal-title').textContent='Add KPI Package';
+    document.getElementById('package-name').value='';
+    renderPackageDeptChecks([], true);
+    renderPackageRoleChecks([], true);
+  }
+  document.getElementById('modal-package').classList.add('open');
+}
+
+function editPackage(id){
+  const p=getPackage(id); if(!p) return;
+  editingPackageId=id;
+  document.getElementById('package-modal-title').textContent='Edit KPI Package';
+  document.getElementById('package-name').value=p.name;
+  renderPackageDeptChecks(getPackageDepartments(p), false);
+  renderPackageRoleChecks(p.roles||[], false);
+  openPackageModal(false);
+}
+
+function savePackage(){
+  const name=document.getElementById('package-name').value.trim();
+  const departments=[...document.querySelectorAll('#package-dept-checks input[type=checkbox]:checked')].map(cb=>cb.value);
+  const roles=[...document.querySelectorAll('#package-role-checks input[type=checkbox]:checked')].map(cb=>cb.value);
+  if(!name){alert('Please fill in Package Name.');return;}
+  if(!departments.length){alert('Please select at least one department for this package.');return;}
+  if(!roles.length){alert('Please select at least one role for this package.');return;}
+  const overlap=getKpiPackages().find(p=>{
+    if(p.id===editingPackageId) return false;
+    const existing=getPackageDepartments(p).map(d=>d.toLowerCase());
+    return departments.some(d=>existing.includes(d.toLowerCase()));
+  });
+  if(overlap&&!confirm(`Some departments already belong to package "${overlap.name}". Save anyway?`)) return;
+  if(editingPackageId){
+    const idx=orgSettings.kpiPackages.findIndex(p=>p.id===editingPackageId);
+    if(idx>-1) orgSettings.kpiPackages[idx]={...orgSettings.kpiPackages[idx],name,departments,roles};
+  }else{
+    orgSettings.kpiPackages.push({id:genId('pkg'),name,departments,roles,metrics:[]});
+    orgSettings.kpiPackages.sort((a,b)=>a.name.localeCompare(b.name));
+  }
+  saveOrgSettings();
+  closeModal('modal-package');
+  renderSettings();
+}
+
+function deletePackage(id){
+  const p=getPackage(id); if(!p) return;
+  const metricIds=(p.metrics||[]).map(m=>m.id);
+  const usedElsewhere=metricIds.filter(mid=>getKpiPackages().some(x=>x.id!==id&&(x.metrics||[]).some(m=>m.id===mid)));
+  const orphanIds=metricIds.filter(mid=>!usedElsewhere.includes(mid));
+  const targetCount=kpiTargets.filter(t=>t.packageId===id).length;
+  let msg=`Delete package "${p.name}" and its ${(p.metrics||[]).length} metric(s)?`;
+  if(targetCount) msg+=`\n\nThis will also remove ${targetCount} KPI target(s) for this package.`;
+  if(!confirm(msg)) return;
+  orgSettings.kpiPackages=orgSettings.kpiPackages.filter(x=>x.id!==id);
+  kpiTargets=kpiTargets.filter(t=>t.packageId!==id);
+  if(orphanIds.length){
+    kpiTargets=kpiTargets.filter(t=>!orphanIds.includes(t.metricId));
+    scoreEntries=scoreEntries.filter(s=>!orphanIds.includes(s.metricId));
+  }
+  saveOrgSettings();
+  renderSettings();
+}
+
+function addOrgItem(type){
+  const inputMap={departments:'set-dept-input',roles:'set-role-input',zones:'set-zone-input'};
+  const input=document.getElementById(inputMap[type]);
+  const val=input.value.trim();
+  if(!val){alert('Please enter a name.');return;}
+  if(orgSettings[type].some(x=>x.toLowerCase()===val.toLowerCase())){alert('This item already exists.');return;}
+  orgSettings[type].push(val);
+  orgSettings[type].sort((a,b)=>a.localeCompare(b));
+  saveOrgSettings();
+  input.value='';
+  renderSettings();
+}
+
+function removeOrgItem(type, value){
+  const inUse=employees.some(e=>{
+    if(type==='departments') return getEmpDept(e)===value;
+    if(type==='roles') return (e.role||'').trim()===value;
+    return (e.zone||'').trim()===value;
+  });
+  const inPkg=type==='departments'
+    ? getKpiPackages().some(p=>getPackageDepartments(p).includes(value))
+    : type==='roles'
+      ? getKpiPackages().some(p=>(p.roles||[]).includes(value))
+      : false;
+  if((inUse||inPkg)&&!confirm(`"${value}" is in use${inPkg?' by a KPI package':''}${inUse?' by employees':''}. Delete anyway?`)) return;
+  orgSettings[type]=orgSettings[type].filter(x=>x!==value);
+  saveOrgSettings();
+  renderSettings();
+}
+
+function populateOrgSelect(selId, items, selected='', placeholder='— Select —'){
+  const el=document.getElementById(selId);
+  if(!el) return;
+  const list=[...items];
+  if(selected&&!list.includes(selected)) list.unshift(selected);
+  el.innerHTML=`<option value="">${placeholder}</option>`+
+    list.map(v=>`<option value="${v.replace(/"/g,'&quot;')}" ${v===selected?'selected':''}>${v}</option>`).join('');
+}
+
+function populateEmpFormSelects(emp=null){
+  populateOrgSelect('emp-dept', getOrgDepartments(), emp?.dept||'');
+  populateOrgSelect('emp-role', getOrgRoles(), emp?.role||'');
+  populateOrgSelect('emp-zone', getOrgZones(), emp?.zone||'');
+  const hint=document.getElementById('emp-form-hint');
+  const empty=!getOrgDepartments().length&&!getOrgRoles().length&&!getOrgZones().length;
+  hint.style.display=empty?'block':'none';
+}
+
+// ===== HELPERS =====
+function getEmp(id){ return employees.find(e=>e.id===id); }
+function getMetric(id){ return kpiMetrics.find(m=>m.id===id); }
+function getMetricByName(name){ return kpiMetrics.find(m=>m.name===name); }
+
+function getEmpPackage(emp){
+  if(!emp) return null;
+  return getKpiPackages().find(p=>empMatchesPackage(emp,p))||null;
+}
+
+function getPackageTargets(packageId){
+  return kpiTargets.filter(t=>t.packageId===packageId);
+}
+
+function getEmpTargetRecords(empId){
+  const pkg=getEmpPackage(getEmp(empId));
+  return pkg?getPackageTargets(pkg.id):[];
+}
+
+function getMetricInPackage(packageId, metricId){
+  const pkg=getPackage(packageId);
+  return (pkg?.metrics||[]).find(m=>m.id===metricId)||null;
+}
+
+function populatePackageSelect(selId, selected=''){
+  const el=document.getElementById(selId);
+  if(!el) return;
+  const pkgs=getKpiPackages();
+  el.innerHTML=`<option value="">— Select KPI package —</option>`+
+    pkgs.map(p=>`<option value="${p.id}" ${p.id===selected?'selected':''}>${p.name} (${getPackageDepartments(p).join(', ')||'—'})</option>`).join('');
+}
+
+function getEmpActualScore(empId, metricId){
+  // Sum all score entries for this employee + metric
+  return scoreEntries.filter(s=>s.empId===empId && s.metricId===metricId).reduce((sum,s)=>sum+s.score,0);
+}
+
+function getEmpAchievementPct(empId, metricId){
+  const m = getMetric(metricId); if(!m) return 0;
+  const actual = getEmpActualScore(empId, metricId);
+  return Math.min(Math.round(actual/m.maxScore*100), 999);
+}
+
+// Overall score: average achievement across all targets for this employee
+function getEmpOverallPct(empId){
+  const myTargets=getEmpTargetRecords(empId);
+  if(!myTargets.length) return 0;
+  const total=myTargets.reduce((sum,t)=>sum+getEmpAchievementPct(empId,t.metricId),0);
+  return Math.round(total/myTargets.length);
+}
+
+function getEmpTotalScore(empId){
+  const myTargets=getEmpTargetRecords(empId);
+  let totalScore=0, totalMax=0;
+  myTargets.forEach(t=>{
+    const m=getMetric(t.metricId); if(!m) return;
+    totalScore+=getEmpActualScore(empId,t.metricId);
+    totalMax+=m.maxScore;
+  });
+  return {totalScore,totalMax};
+}
+
+function roleLabel(r){ return ROLES[r]||r; }
+function roleBadge(r){ return r?`<span class="badge badge-other">${r}</span>`:'—'; }
+function deptBadge(d){ return d?`<span class="badge badge-other">${d}</span>`:'—'; }
+function getEmpDept(e){ return (e.dept||'').trim(); }
+
+function empMatchesMetric(emp, metric){
+  if(!emp||!metric) return false;
+  const packages=getKpiPackages().filter(p=>(p.metrics||[]).some(m=>m.id===metric.id));
+  if(packages.length){
+    return packages.some(pkg=>empMatchesPackage(emp, pkg));
+  }
+  if(metric.departments?.length){
+    const ed=getEmpDept(emp).toLowerCase();
+    if(!ed||!metric.departments.some(d=>d.trim().toLowerCase()===ed)) return false;
+  }
+  if(metric.roles?.length){
+    const er=(emp.role||'').trim().toLowerCase();
+    if(!er||!metric.roles.some(r=>roleLabel(r).trim().toLowerCase()===er)) return false;
+  }
+  return true;
+}
+
+function empMatchesPackage(emp, pkg){
+  if(!emp||!pkg) return false;
+  const depts=getPackageDepartments(pkg);
+  if(depts.length){
+    const ed=getEmpDept(emp).toLowerCase();
+    if(!ed||!depts.some(d=>d.trim().toLowerCase()===ed)) return false;
+  }
+  if(pkg.roles?.length){
+    const er=(emp.role||'').trim().toLowerCase();
+    if(!er||!pkg.roles.some(r=>r.trim().toLowerCase()===er)) return false;
+  }
+  return true;
+}
+
+function renderMetricTagChecks(containerId, hintId, items, selectedItems, selectAllIfEmpty, emptyMessage, hintMessage){
+  const container=document.getElementById(containerId);
+  const hint=document.getElementById(hintId);
+  if(!items.length){
+    container.innerHTML=`<span style="font-size:12px;color:var(--text2)">${emptyMessage}</span>`;
+    hint.textContent='Go to Settings to add items first.';
+    return;
+  }
+  hint.textContent=hintMessage;
+  const selected=new Set(selectedItems.map(x=>String(x).trim().toLowerCase()));
+  const noneSelected=!selectedItems.length;
+  container.innerHTML=items.map(item=>{
+    const checked=(noneSelected&&selectAllIfEmpty)||selected.has(item.toLowerCase());
+    const safe=item.replace(/"/g,'&quot;');
+    return `<label class="role-check ${checked?'checked':''}"><input type="checkbox" value="${safe}" ${checked?'checked':''} onchange="toggleRoleCheck(this)"><i class="ti ti-check" style="font-size:11px"></i>${item}</label>`;
+  }).join('');
+}
+
+// ===== KPI METRICS (managed in Settings packages) =====
+function setMetricPackageLabel(pkg){
+  const el=document.getElementById('metric-package-label');
+  if(!pkg){ el.textContent=''; return; }
+  const depts=getPackageDepartments(pkg).map(d=>deptBadge(d)).join(' ')||'—';
+  const roles=(pkg.roles||[]).map(r=>roleLabel(r)).join(', ')||'—';
+  el.innerHTML=`<strong>Package:</strong> ${pkg.name} &nbsp;·&nbsp; ${depts} &nbsp;·&nbsp; Roles: ${roles}`;
+}
+
+function openMetricModal(packageId){
+  const pkg=getPackage(packageId);
+  if(!pkg){alert('Please create a KPI package in Settings first.');return;}
+  editingMetricId=null;
+  editingMetricPackageId=packageId;
+  document.getElementById('metric-modal-title').textContent='Add KPI Metric';
+  document.getElementById('metric-package-id').value=packageId;
+  ['metric-name','metric-unit','metric-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('metric-maxscore').value='';
+  document.getElementById('metric-period').value='monthly';
+  setMetricPackageLabel(pkg);
+  document.getElementById('modal-metric').classList.add('open');
+}
+
+function editMetric(id, packageId){
+  const pkg=getPackage(packageId); if(!pkg) return;
+  const m=(pkg.metrics||[]).find(x=>x.id===id); if(!m) return;
+  editingMetricId=id;
+  editingMetricPackageId=packageId;
+  document.getElementById('metric-modal-title').textContent='Edit KPI Metric';
+  document.getElementById('metric-package-id').value=packageId;
+  document.getElementById('metric-name').value=m.name;
+  document.getElementById('metric-unit').value=m.unit||'';
+  document.getElementById('metric-maxscore').value=m.maxScore;
+  document.getElementById('metric-period').value=m.period;
+  document.getElementById('metric-desc').value=m.desc||'';
+  setMetricPackageLabel(pkg);
+  document.getElementById('modal-metric').classList.add('open');
+}
+
+function toggleRoleCheck(cb){
+  cb.closest('.role-check').classList.toggle('checked',cb.checked);
+}
+
+function updateMetricEverywhere(metricId, data){
+  getKpiPackages().forEach(pkg=>{
+    (pkg.metrics||[]).forEach((m,i)=>{
+      if(m.id===metricId) pkg.metrics[i]={...m,...data};
+    });
+  });
+}
+
+function saveMetric(){
+  const packageId=document.getElementById('metric-package-id').value;
+  const pkg=getPackage(packageId);
+  if(!pkg){alert('KPI package not found.');return;}
+  const name=document.getElementById('metric-name').value.trim();
+  const maxScore=parseFloat(document.getElementById('metric-maxscore').value);
+  if(!name||isNaN(maxScore)||maxScore<=0){alert('Please fill in Metric Name and Max Score.');return;}
+  const data={
+    name, unit:document.getElementById('metric-unit').value.trim(),
+    maxScore, period:document.getElementById('metric-period').value,
+    desc:document.getElementById('metric-desc').value.trim()
+  };
+  if(editingMetricId){
+    updateMetricEverywhere(editingMetricId, data);
+  }else{
+    const dupInPkg=(pkg.metrics||[]).some(m=>m.name.toLowerCase()===name.toLowerCase());
+    if(dupInPkg){alert('This package already has a metric with this name.');return;}
+    if(!pkg.metrics) pkg.metrics=[];
+    pkg.metrics.push({id:genId('m'),...data});
+  }
+  saveOrgSettings();
+  closeModal('modal-metric');
+  renderSettings();
+}
+
+function deleteMetric(id, packageId){
+  const pkg=getPackage(packageId); if(!pkg) return;
+  const m=(pkg.metrics||[]).find(x=>x.id===id);
+  if(!m) return;
+  const inOther=getKpiPackages().some(p=>p.id!==packageId&&(p.metrics||[]).some(x=>x.id===id));
+  const usedIn=kpiTargets.filter(t=>t.metricId===id).length;
+  let msg=`Remove "${m.name}" from package "${pkg.name}"?`;
+  if(!inOther&&usedIn) msg+=`\n\nThis will also remove ${usedIn} KPI target(s) using this metric.`;
+  if(!confirm(msg)) return;
+  pkg.metrics=(pkg.metrics||[]).filter(x=>x.id!==id);
+  if(!inOther){
+    kpiTargets=kpiTargets.filter(t=>t.metricId!==id);
+    scoreEntries=scoreEntries.filter(s=>s.metricId!==id);
+  }
+  saveOrgSettings();
+  renderSettings();
+}
+
+function getUniqueRoles(){
+  const set=new Set(getOrgRoles());
+  employees.forEach(e=>{ if(e.role?.trim()) set.add(e.role.trim()); });
+  kpiMetrics.forEach(m=>m.roles?.forEach(r=>{ const n=roleLabel(r); if(n) set.add(n); }));
+  return [...set].sort();
+}
+
+function getUniqueDepartments(){
+  const set=new Set(getOrgDepartments());
+  employees.forEach(e=>{ if(getEmpDept(e)) set.add(getEmpDept(e)); });
+  return [...set].sort();
+}
+
+function progBar(pct){
+  const cls = pct>=100?'prog-green':pct>=70?'prog-amber':'prog-red';
+  return `<div class="prog-wrap"><div class="prog-track"><div class="prog-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div><span style="font-size:11.5px;color:var(--text2);min-width:34px">${pct}%</span></div>`;
+}
+
+function gradeChip(pct){
+  if(pct>=100) return '<span class="grade grade-a">A</span>';
+  if(pct>=80)  return '<span class="grade grade-b">B</span>';
+  if(pct>=60)  return '<span class="grade grade-c">C</span>';
+  return '<span class="grade grade-d">D</span>';
+}
+
+function numFmt(n){ return typeof n==='number'?n.toLocaleString():n; }
+
+// ===== NAVIGATION =====
+function showPage(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const sb=document.getElementById('sb-'+name);
+  if(sb) sb.classList.add('active');
+  const renders={dashboard:renderDashboard,employees:renderEmployees,scores:renderScores,ranking:renderRanking,settings:renderSettings};
+  if(renders[name]) renders[name]();
+}
+function refreshAll(){ const a=document.querySelector('.page.active'); if(a) showPage(a.id.replace('page-','')); }
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const active=employees.filter(e=>e.status==='active');
+  const totalMetrics=kpiMetrics.length;
+  const avg=active.length?Math.round(active.reduce((s,e)=>s+getEmpOverallPct(e.id),0)/active.length):0;
+  const low=active.filter(e=>getEmpOverallPct(e.id)<60).length;
+  const above100=active.filter(e=>getEmpOverallPct(e.id)>=100).length;
+
+  document.getElementById('dash-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label"><i class="ti ti-users"></i>Active Staff</div><div class="metric-val">${active.length}</div><div class="metric-sub">${employees.length} total employees</div></div>
+    <div class="metric metric-green"><div class="metric-label"><i class="ti ti-circle-check"></i>Achieved 100%</div><div class="metric-val">${above100}</div><div class="metric-sub">staff fully on target</div></div>
+    <div class="metric metric-amber"><div class="metric-label"><i class="ti ti-chart-line"></i>Team Average</div><div class="metric-val">${avg}%</div><div class="metric-sub">overall achievement</div></div>
+    <div class="metric metric-red"><div class="metric-label"><i class="ti ti-alert-circle"></i>Needs Attention</div><div class="metric-val">${low}</div><div class="metric-sub">below 60%</div></div>
+    <div class="metric"><div class="metric-label"><i class="ti ti-package"></i>KPI Packages</div><div class="metric-val">${getKpiPackages().length}</div><div class="metric-sub">${totalMetrics} metrics defined</div></div>
+  `;
+
+  const roles=[...new Set(active.map(e=>e.role).filter(Boolean))].sort();
+  const roleLabels=roles;
+  const roleScores=roles.map(r=>{
+    const emps=active.filter(e=>e.role===r);
+    return emps.length?Math.round(emps.reduce((s,e)=>s+getEmpOverallPct(e.id),0)/emps.length):0;
+  });
+  const chartColors=['#1D9E75','#378ADD','#EF9F27','#9ca3af','#7c3aed','#0891b2'];
+  if(chartRole) chartRole.destroy();
+  chartRole=new Chart(document.getElementById('chartRole'),{
+    type:'bar',
+    data:{labels:roleLabels,datasets:[{label:'Avg Achievement %',data:roleScores,
+      backgroundColor:roles.map((_,i)=>chartColors[i%chartColors.length]),borderRadius:5,borderSkipped:false}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{max:100,beginAtZero:true,ticks:{callback:v=>v+'%',font:{size:11}},grid:{color:'#f3f4f6'}},
+        x:{ticks:{font:{size:11}},grid:{display:false}}}}
+  });
+
+  const distCounts=roles.map(r=>active.filter(e=>e.role===r).length);
+  if(chartDist) chartDist.destroy();
+  chartDist=new Chart(document.getElementById('chartDist'),{
+    type:'doughnut',
+    data:{labels:roleLabels,datasets:[{data:distCounts,backgroundColor:roles.map((_,i)=>chartColors[i%chartColors.length]),borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},padding:10}}}}
+  });
+
+  const top=[...active].map(e=>({...e,pct:getEmpOverallPct(e.id)})).sort((a,b)=>b.pct-a.pct).slice(0,5);
+  document.getElementById('dash-top-tbody').innerHTML=top.map((e,i)=>{
+    const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank';
+    return`<tr>
+      <td><span class="${rc} rank">${i+1}</span></td>
+      <td style="font-weight:500">${e.name}</td>
+      <td>${roleBadge(e.role)}</td>
+      <td style="color:var(--text2)">${e.zone}</td>
+      <td style="font-weight:600">${e.pct}%</td>
+      <td>${progBar(e.pct)}</td>
+      <td>${gradeChip(e.pct)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== EMPLOYEES =====
+function populateEmpMgmtFilters(){
+  const deptSel=document.getElementById('emp-filter-dept');
+  const nameSel=document.getElementById('emp-filter-name');
+  if(!deptSel||!nameSel) return;
+  const curDept=deptSel.value;
+  const curName=nameSel.value;
+
+  deptSel.innerHTML='<option value="">All Departments</option>'+
+    getUniqueDepartments().map(d=>`<option value="${d.replace(/"/g,'&quot;')}">${d}</option>`).join('');
+  deptSel.value=[...deptSel.options].some(o=>o.value===curDept)?curDept:'';
+
+  const dept=deptSel.value;
+  const filtered=dept?employees.filter(e=>getEmpDept(e)===dept):employees;
+  nameSel.innerHTML='<option value="">All Employees</option>'+
+    filtered.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  nameSel.value=filtered.some(e=>e.id===curName)?curName:'';
+}
+
+function onEmpMgmtDeptChange(){
+  const dept=document.getElementById('emp-filter-dept').value;
+  const nameSel=document.getElementById('emp-filter-name');
+  const filtered=dept?employees.filter(e=>getEmpDept(e)===dept):employees;
+  nameSel.innerHTML='<option value="">All Employees</option>'+
+    filtered.map(e=>`<option value="${e.id}">${e.name}</option>`).join('');
+  nameSel.value='';
+  renderEmployeesTable();
+}
+
+function renderEmployees(){
+  populateEmpMgmtFilters();
+  renderEmployeesTable();
+}
+
+function renderEmployeesTable(){
+  const tbody=document.getElementById('emp-tbody');
+  const dept=document.getElementById('emp-filter-dept')?.value||'';
+  const empId=document.getElementById('emp-filter-name')?.value||'';
+  let list=[...employees];
+  if(dept) list=list.filter(e=>getEmpDept(e)===dept);
+  if(empId) list=list.filter(e=>e.id===empId);
+
+  if(!list.length){
+    tbody.innerHTML=`<tr><td colspan="10"><div class="empty"><i class="ti ti-users"></i>${employees.length?'No employees match your filters.':'No employees yet.'}</div></td></tr>`;
+    return;
+  }
+  tbody.innerHTML=list.map(e=>`<tr>
+    <td style="font-size:11.5px;color:var(--text2)">${e.id}</td>
+    <td style="font-weight:500">${e.name}</td>
+    <td>${deptBadge(getEmpDept(e))}</td>
+    <td>${roleBadge(e.role)}</td>
+    <td style="color:var(--text2)">${e.zone||'—'}</td>
+    <td style="font-size:12px">${e.contact||'—'}</td>
+    <td style="font-size:12px;color:var(--text2)">${e.date||'—'}</td>
+    <td style="font-size:12px;color:var(--text2)">${e.endDate||'—'}</td>
+    <td><span class="badge badge-${e.status}">${e.status==='active'?'Active':'Inactive'}</span></td>
+    <td><div class="action-row">
+      <button class="btn btn-sm" onclick="editEmp('${e.id}')"><i class="ti ti-edit"></i>Edit</button>
+      <button class="btn btn-sm btn-danger" onclick="deleteEmp('${e.id}')"><i class="ti ti-trash"></i></button>
+    </div></td>
+  </tr>`).join('');
+}
+
+function onEmpStatusChange(){
+  const status=document.getElementById('emp-status').value;
+  const endInput=document.getElementById('emp-end-date');
+  if(status==='active') endInput.value='';
+  else if(!endInput.value) endInput.value=new Date().toISOString().slice(0,10);
+}
+
+function openEmpModal(reset=true){
+  if(reset){
+    editingEmpId=null;
+    document.getElementById('emp-modal-title').textContent='Add Employee';
+    ['emp-id','emp-name','emp-contact'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('emp-status').value='active';
+    document.getElementById('emp-date').value='';
+    document.getElementById('emp-end-date').value='';
+    populateEmpFormSelects();
+  }
+  document.getElementById('modal-emp').classList.add('open');
+}
+
+function editEmp(id){
+  const e=getEmp(id); if(!e) return;
+  editingEmpId=id;
+  document.getElementById('emp-modal-title').textContent='Edit Employee';
+  document.getElementById('emp-id').value=e.id;
+  document.getElementById('emp-name').value=e.name;
+  populateEmpFormSelects(e);
+  document.getElementById('emp-contact').value=e.contact;
+  document.getElementById('emp-date').value=e.date||'';
+  document.getElementById('emp-end-date').value=e.endDate||'';
+  document.getElementById('emp-status').value=e.status;
+  openEmpModal(false);
+}
+
+function saveEmployee(){
+  const id=document.getElementById('emp-id').value.trim();
+  const name=document.getElementById('emp-name').value.trim();
+  const dept=document.getElementById('emp-dept').value.trim();
+  const role=document.getElementById('emp-role').value.trim();
+  const zone=document.getElementById('emp-zone').value.trim();
+  if(!id||!name){alert('Please fill in Employee ID and Name.');return;}
+  if(!dept||!role||!zone){alert('Please select Department, Role, and Zone / Team. Configure them in Settings if the lists are empty.');return;}
+  const joinDate=document.getElementById('emp-date').value;
+  const endDate=document.getElementById('emp-end-date').value;
+  const status=document.getElementById('emp-status').value;
+  if(joinDate&&endDate&&endDate<joinDate){alert('End Date cannot be earlier than Join Date.');return;}
+  const data={id,name,dept,role,zone,
+    contact:document.getElementById('emp-contact').value,
+    date:joinDate, endDate:status==='active'?'':endDate, status};
+  if(editingEmpId){
+    const idx=employees.findIndex(e=>e.id===editingEmpId);
+    if(idx>-1) employees[idx]=data;
+  } else {
+    if(employees.find(e=>e.id===id)){alert('Employee ID already exists.');return;}
+    employees.push(data);
+  }
+  closeModal('modal-emp');
+  if(useDb) persistAppState();
+  renderEmployees();
+}
+
+function deleteEmp(id){
+  if(!confirm('Delete this employee and all their data?')) return;
+  employees=employees.filter(e=>e.id!==id);
+  scoreEntries=scoreEntries.filter(s=>s.empId!==id);
+  saveOrgSettings();
+  renderEmployees();
+}
+
+// ===== KPI TARGETS =====
+function filterTargetPeriod(p,btn){
+  targetPeriodFilter=p;
+  document.querySelectorAll('#target-period-row .period-tab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); renderTargets();
+}
+
+function renderTargets(){
+  const tbody=document.getElementById('target-tbody');
+  let data=targetPeriodFilter?kpiTargets.filter(t=>t.period===targetPeriodFilter):kpiTargets;
+  if(!data.length){tbody.innerHTML='<tr><td colspan="8"><div class="empty"><i class="ti ti-target"></i>No KPI targets set. Add targets for each KPI package.</div></td></tr>';return;}
+  tbody.innerHTML=data.map(t=>{
+    const pkg=getPackage(t.packageId);
+    const pm=getMetricInPackage(t.packageId,t.metricId);
+    const m=getMetric(t.metricId);
+    const label=pm?.name||m?.name||t.metricId;
+    return`<tr>
+      <td style="font-weight:500">${pkg?pkg.name:t.packageId}</td>
+      <td>${pkg?pkgDeptBadges(pkg):'—'}</td>
+      <td>${label}</td>
+      <td><span style="font-size:11.5px;color:var(--text2)">${PERIOD_LABEL[t.period]||t.period}</span></td>
+      <td style="font-weight:500">${numFmt(t.targetValue)}</td>
+      <td style="color:var(--text2)">${(pm||m)?.unit||'—'}</td>
+      <td><span class="score-chip"><i class="ti ti-star"></i>${(pm||m)?numFmt((pm||m).maxScore):'—'}</span></td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteTarget('${t.id}')"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function openTargetModal(){
+  populatePackageSelect('target-package');
+  filterMetricsByPackage();
+  document.getElementById('target-value').value='';
+  document.getElementById('target-unit').value='';
+  document.getElementById('target-value-hint').style.display='none';
+  document.getElementById('modal-target').classList.add('open');
+}
+
+function filterMetricsByPackage(){
+  const packageId=document.getElementById('target-package').value;
+  const pkg=getPackage(packageId);
+  const sel=document.getElementById('target-metric');
+  const metrics=pkg?(pkg.metrics||[]):[];
+  sel.innerHTML=metrics.length
+    ?metrics.map(m=>`<option value="${m.id}">${m.name} (Max: ${numFmt(m.maxScore)} ${m.unit||''})</option>`).join('')
+    :'<option value="">'+(pkg?'No metrics in this package':'Select a KPI package first')+'</option>';
+  autoFillTargetUnit();
+}
+
+function autoFillTargetUnit(){
+  const packageId=document.getElementById('target-package').value;
+  const metricId=document.getElementById('target-metric').value;
+  const pm=getMetricInPackage(packageId,metricId);
+  const m=pm||getMetric(metricId);
+  if(m){
+    document.getElementById('target-unit').value=m.unit||'';
+    const hint=document.getElementById('target-value-hint');
+    hint.textContent=`Max score for this metric: ${numFmt(m.maxScore)} ${m.unit||''}`;
+    hint.style.display='block';
+  }
+}
+
+function saveTarget(){
+  const packageId=document.getElementById('target-package').value;
+  const metricId=document.getElementById('target-metric').value;
+  const targetValue=parseFloat(document.getElementById('target-value').value);
+  const period=document.getElementById('target-period').value;
+  const refMonth=document.getElementById('target-ref-month').value;
+  if(!packageId||!metricId||isNaN(targetValue)){alert('Please fill in KPI Package, Metric, and Target Value.');return;}
+  const existing=kpiTargets.find(t=>t.packageId===packageId&&t.metricId===metricId&&t.period===period);
+  if(existing){
+    existing.targetValue=targetValue;
+    existing.refMonth=refMonth;
+  }else{
+    kpiTargets.push({id:genId('t'),packageId,metricId,period,targetValue,refMonth});
+  }
+  saveOrgSettings();
+  closeModal('modal-target');
+  renderSettings();
+}
+
+function deleteTarget(id){
+  if(!confirm('Delete this KPI target?')) return;
+  kpiTargets=kpiTargets.filter(t=>t.id!==id);
+  saveOrgSettings();
+  renderSettings();
+}
+
+// ===== ENTER SCORES =====
+function getDeptOptions(){
+  return getUniqueDepartments().map(d=>`<option value="${d.replace(/"/g,'&quot;')}">${d}</option>`).join('');
+}
+
+function getActiveEmpsByDept(dept){
+  let emps=employees.filter(e=>e.status==='active');
+  if(dept) emps=emps.filter(e=>getEmpDept(e)===dept);
+  return emps;
+}
+
+function buildEmpOptions(dept, selectedId=''){
+  return getActiveEmpsByDept(dept)
+    .map(e=>`<option value="${e.id}" ${e.id===selectedId?'selected':''}>${e.name} (${e.role||'—'})</option>`)
+    .join('');
+}
+
+function populateDeptSelects(){
+  const opts=getDeptOptions();
+  const el=document.getElementById('score-entry-dept');
+  if(!el) return;
+  const cur=el.value;
+  el.innerHTML=`<option value="">— All departments —</option>`+opts;
+  el.value=cur;
+}
+
+function renderScores(){
+  populateDeptSelects();
+
+  const dept=document.getElementById('score-entry-dept').value;
+  const entryEmp=document.getElementById('score-entry-emp');
+  const currentEntry=entryEmp.value;
+  entryEmp.innerHTML='<option value="">— Select employee —</option>'+buildEmpOptions(dept);
+  entryEmp.value=getActiveEmpsByDept(dept).some(e=>e.id===currentEntry)?currentEntry:'';
+  onScoreEmpSelected();
+}
+
+function onScoreDeptSelected(){
+  const dept=document.getElementById('score-entry-dept').value;
+  const entryEmp=document.getElementById('score-entry-emp');
+  const currentEntry=entryEmp.value;
+  entryEmp.innerHTML='<option value="">— Select employee —</option>'+buildEmpOptions(dept);
+  entryEmp.value=getActiveEmpsByDept(dept).some(e=>e.id===currentEntry)?currentEntry:'';
+
+  if(!entryEmp.value){
+    document.getElementById('score-entry-panel').style.display='none';
+  }
+  renderScoresTableOnly();
+}
+
+function getScoreMetricsForEmp(empId){
+  const emp=getEmp(empId);
+  if(!emp) return [];
+  const pkg=getEmpPackage(emp);
+  if(!pkg) return kpiMetrics.filter(m=>empMatchesMetric(emp,m));
+  const targetIds=new Set(getPackageTargets(pkg.id).map(t=>t.metricId));
+  const pkgMetricIds=new Set((pkg.metrics||[]).map(m=>m.id));
+  if(!targetIds.size){
+    return kpiMetrics.filter(m=>pkgMetricIds.has(m.id));
+  }
+  return kpiMetrics.filter(m=>pkgMetricIds.has(m.id)&&targetIds.has(m.id));
+}
+
+function onScoreEmpSelected(){
+  const empId=document.getElementById('score-entry-emp').value;
+  const panel=document.getElementById('score-entry-panel');
+
+  if(!empId){
+    panel.style.display='none';
+    renderScoresTableOnly();
+    return;
+  }
+
+  const emp=getEmp(empId);
+  document.getElementById('score-entry-emp-name').textContent=emp?emp.name:'';
+  document.getElementById('score-batch-date').value=new Date().toISOString().slice(0,10);
+
+  const metrics=getScoreMetricsForEmp(empId);
+  const grid=document.getElementById('score-entry-grid');
+  if(!metrics.length){
+    grid.innerHTML='<div class="empty" style="grid-column:1/-1"><i class="ti ti-list-check"></i>No KPI metrics available for this employee.</div>';
+  } else {
+    grid.innerHTML=metrics.map(m=>{
+      const current=getEmpActualScore(empId,m.id);
+      return`<div class="score-entry-item">
+        <div class="metric-name">${m.name}</div>
+        <div class="max-score">Max: ${numFmt(m.maxScore)} ${m.unit}${current?` · Current: ${numFmt(current)}`:''}</div>
+        <div class="score-input-wrap">
+          <input type="number" id="batch-score-${m.id}" placeholder="0" min="0">
+          <span>${m.unit}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  panel.style.display='block';
+  renderScoresTableOnly();
+}
+
+function renderScoresTableOnly(){
+  const deptFilter=document.getElementById('score-entry-dept').value;
+  const empFilter=document.getElementById('score-entry-emp').value;
+  const tbody=document.getElementById('scores-tbody');
+  let data=[...scoreEntries].sort((a,b)=>b.date.localeCompare(a.date));
+  if(deptFilter) data=data.filter(s=>{ const emp=getEmp(s.empId); return emp&&getEmpDept(emp)===deptFilter; });
+  if(empFilter) data=data.filter(s=>s.empId===empFilter);
+
+  if(!data.length){
+    tbody.innerHTML='<tr><td colspan="9"><div class="empty"><i class="ti ti-pencil"></i>No score entries yet. Select an employee above to enter scores.</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=data.map(s=>{
+    const emp=getEmp(s.empId); const m=getMetric(s.metricId);
+    const pct=m?Math.min(Math.round(s.score/m.maxScore*100),999):0;
+    return`<tr>
+      <td style="font-size:12px">${s.date}</td>
+      <td style="font-weight:500">${emp?emp.name:s.empId}</td>
+      <td>${emp?roleBadge(emp.role):'—'}</td>
+      <td>${m?m.name:s.metricId}</td>
+      <td style="font-weight:700;color:var(--purple-text)">${numFmt(s.score)}</td>
+      <td><span class="score-chip"><i class="ti ti-star"></i>${m?numFmt(m.maxScore):'—'}</span></td>
+      <td>${m?progBar(pct):'—'}</td>
+      <td style="font-size:12px;color:var(--text2)">${s.remark||'—'}</td>
+      <td><button class="btn btn-sm btn-danger" onclick="deleteScoreEntry('${s.id}')"><i class="ti ti-trash"></i></button></td>
+    </tr>`;
+  }).join('');
+}
+
+function saveBatchScores(){
+  const empId=document.getElementById('score-entry-emp').value;
+  const date=document.getElementById('score-batch-date').value;
+  if(!empId){alert('Please select an employee.');return;}
+  if(!date){alert('Please select a date.');return;}
+
+  const metrics=getScoreMetricsForEmp(empId);
+  let saved=0;
+  metrics.forEach(m=>{
+    const input=document.getElementById('batch-score-'+m.id);
+    if(!input) return;
+    const score=parseFloat(input.value);
+    if(isNaN(score)||input.value.trim()==='') return;
+    scoreEntries.push({id:genId('s'),empId,metricId:m.id,score,date,remark:''});
+    saved++;
+  });
+
+  if(!saved){alert('Please enter at least one score.');return;}
+  if(useDb) persistAppState();
+  renderScores();
+  alert(`${saved} score${saved>1?'s':''} saved successfully.`);
+}
+
+function deleteScoreEntry(id){
+  if(!confirm('Delete this score entry?')) return;
+  scoreEntries=scoreEntries.filter(s=>s.id!==id);
+  if(useDb) persistAppState();
+  renderScores();
+}
+
+// ===== RANKING =====
+function filterRank(role){
+  rankFilter=role;
+  renderRanking();
+}
+
+function renderRanking(){
+  const roleSel=document.getElementById('rank-role-filter');
+  const roles=[...new Set(employees.filter(e=>e.status==='active'&&e.role).map(e=>e.role))].sort();
+  const cur=rankFilter;
+  roleSel.innerHTML='<option value="">All</option>'+roles.map(r=>`<option value="${r.replace(/"/g,'&quot;')}">${r}</option>`).join('');
+  roleSel.value=roles.includes(cur)?cur:'';
+
+  let emps=employees.filter(e=>e.status==='active');
+  if(rankFilter) emps=emps.filter(e=>e.role===rankFilter);
+  const scored=[...emps].map(e=>{
+    const {totalScore,totalMax}=getEmpTotalScore(e.id);
+    const pct=getEmpOverallPct(e.id);
+    return{...e,totalScore,totalMax,pct};
+  }).sort((a,b)=>b.pct-a.pct);
+
+  const tbody=document.getElementById('rank-tbody');
+  if(!scored.length){tbody.innerHTML='<tr><td colspan="8"><div class="empty"><i class="ti ti-trophy"></i>No data available.</div></td></tr>';return;}
+  tbody.innerHTML=scored.map((e,i)=>{
+    const rc=i===0?'rank-1':i===1?'rank-2':i===2?'rank-3':'rank';
+    return`<tr>
+      <td><span class="${rc} rank">${i+1}</span></td>
+      <td style="font-weight:500">${e.name}</td>
+      <td>${roleBadge(e.role)}</td>
+      <td style="color:var(--text2)">${e.zone||'—'}</td>
+      <td style="font-weight:700;color:var(--purple-text)">${numFmt(e.totalScore)}</td>
+      <td><span class="score-chip"><i class="ti ti-star"></i>${numFmt(e.totalMax)}</span></td>
+      <td>${progBar(e.pct)}</td>
+      <td>${gradeChip(e.pct)}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== UTILS =====
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');}));
+
+// ===== EXCEL EXPORT =====
+function exportExcel(){
+  const wb=XLSX.utils.book_new();
+
+  // Sheet 1: Employees
+  const empData=employees.map(e=>({
+    'ID':e.id,'Name':e.name,'Department':getEmpDept(e)||'—','Role':e.role||'—','Zone':e.zone||'—',
+    'Contact':e.contact,'Join Date':e.date,'End Date':e.endDate||'','Status':e.status==='active'?'Active':'Inactive',
+    'Overall Achievement %':getEmpOverallPct(e.id)
+  }));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(empData),'Employees');
+
+  // Sheet 2: KPI Metric Packages
+  const metricData=[];
+  getKpiPackages().forEach(p=>{
+    (p.metrics||[]).forEach(m=>{
+      metricData.push({
+        'KPI Package':p.name,
+        'Department':getPackageDepartments(p).join(', '),
+        'Package Roles':(p.roles||[]).join(', '),
+        'Metric Name':m.name,
+        'Unit':m.unit,
+        'Max Score':m.maxScore,
+        'Period':PERIOD_LABEL[m.period],
+        'Description':m.desc||''
+      });
+    });
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(metricData.length?metricData:[{'KPI Package':'—'}]),'KPI Packages');
+
+  // Sheet 3: KPI Targets
+  const targetData=kpiTargets.map(t=>{
+    const pkg=getPackage(t.packageId);
+    const pm=getMetricInPackage(t.packageId,t.metricId);
+    const m=getMetric(t.metricId);
+    return{
+      'KPI Package':pkg?pkg.name:t.packageId,
+      'Department':pkg?getPackageDepartments(pkg).join(', '):'—',
+      'KPI Metric':pm?.name||m?.name||t.metricId,
+      'Period':PERIOD_LABEL[t.period]||t.period,
+      'Target Value':t.targetValue,
+      'Unit':(pm||m)?.unit||'—',
+      'Max Score':(pm||m)?.maxScore||'—',
+      'Reference Month':t.refMonth||''
+    };
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(targetData.length?targetData:[{'Employee':'—'}]),'KPI Targets');
+
+  // Sheet 4: Score Entries
+  const scoreData=[...scoreEntries].sort((a,b)=>b.date.localeCompare(a.date)).map(s=>{
+    const emp=getEmp(s.empId); const m=getMetric(s.metricId);
+    const pct=m?Math.min(Math.round(s.score/m.maxScore*100),999):0;
+    return{
+      'Date':s.date,'Employee':emp?emp.name:s.empId,'Role':emp?emp.role:'—',
+      'KPI Metric':m?m.name:s.metricId,'Score':s.score,
+      'Max Score':m?m.maxScore:'—','Achievement %':pct,'Remarks':s.remark||''
+    };
+  });
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(scoreData),'Score Entries');
+
+  // Sheet 5: Ranking
+  const rankData=[...employees].filter(e=>e.status==='active').map(e=>{
+    const {totalScore,totalMax}=getEmpTotalScore(e.id);
+    const pct=getEmpOverallPct(e.id);
+    return{...e,totalScore,totalMax,pct};
+  }).sort((a,b)=>b.pct-a.pct).map((e,i)=>({
+    'Rank':i+1,'Name':e.name,'Role':e.role||'—','Zone':e.zone||'—',
+    'Total Score':e.totalScore,'Max Possible':e.totalMax,'Achievement %':e.pct,
+    'Grade':e.pct>=100?'A':e.pct>=80?'B':e.pct>=60?'C':'D'
+  }));
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rankData),'Ranking');
+
+  XLSX.writeFile(wb,'ServiceKPI_Report.xlsx');
+}
+
+// ===== INIT =====
+async function initApp(){
+  if(await tryLoadFromDb()){
+    renderDashboard();
+    return;
+  }
+  loadBranding();
+  loadOrgSettings();
+  renderDashboard();
+}
+initApp();
+</script>
+</body>
+</html>
