@@ -1,6 +1,6 @@
 {
   "name": "service-kpi",
-  "version": "1.0.3",
+  "version": "1.0.5",
   "description": "Service KPI desktop app with SQLite database",
   "main": "electron/main.js",
   "author": "Impex Gemilang",
@@ -22,17 +22,19 @@
   },
   "devDependencies": {
     "electron": "^34.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^25.1.8",
+    "png-to-ico": "^3.0.2"
   },
   "build": {
     "appId": "com.impex.servicekpi",
-    "productName": "Service KPI",
+    "productName": "KPI Pro",
     "directories": {
       "output": "dist"
     },
     "files": [
       "electron/**/*",
       "server/**/*",
+      "assets/**/*",
       "ServiceKPI.html",
       "package.json"
     ],
@@ -43,12 +45,16 @@
       "target": [
         "nsis"
       ],
+      "icon": "assets/KPI Pro.ico",
       "artifactName": "ServiceKPI-${version}-setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "installerIcon": "assets/KPI Pro.ico",
+      "uninstallerIcon": "assets/KPI Pro.ico",
+      "shortcutName": "KPI Pro"
     },
     "publish": [
       {
